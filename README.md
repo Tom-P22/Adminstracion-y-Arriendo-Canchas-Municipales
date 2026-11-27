@@ -151,3 +151,20 @@ Para comprobar que todo se levantó correctamente:
 * Entra a Docker Desktop y ve al apartado de contenedores, se deberian de haber creado los contenedores correspondientes para los microservicios y deberia estar ejecutandose.
 * Abre tu navegador y dirígete a `http://localhost:90XX` (reemplaza las `XX` según el ID del microservicio en nuestra Matriz de Arquitectura) para verificar que las tablas iniciales se crearon correctamente usando las credenciales por defecto (`user: root` / `pass: root`).
 * Para detener todo el ecosistema de microservicios y liberar la memoria RAM de tu computadora de forma segura, presiona `Ctrl + C` en la terminal o ejecuta en la raíz el comando: `docker compose down`.
+
+## Configuración local de Docker Compose
+
+Crea un archivo local `.env` junto a `compose.yaml`, con tres claves diferentes. En PowerShell, si todavía no existe el archivo:
+
+```powershell
+if (!(Test-Path .env)) {
+  'JWT_SECRET','AUTH_USUARIOS_SECRET','PAGOS_RESERVAS_SECRET' | ForEach-Object {
+    "$_=$([Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)))"
+  } | Set-Content -Path .env -Encoding utf8
+}
+docker compose up -d --build
+```
+
+Si tienes un `.env` previo, incorpora las variables faltantes sin reemplazar sus otras entradas. Si cambias `JWT_SECRET`, vuelve a iniciar sesión para obtener un token con la configuración nueva. El puerto 8080 es la entrada externa. Los puertos de diagnóstico quedan en la interfaz local.
+
+Para un volumen MySQL previo, comprueba que exista `bd_resenas`. MySQL ejecuta `init.sql` al crear el volumen. Si la base de reseñas falta, créala en MySQL conservando las bases existentes.
