@@ -165,6 +165,6 @@ if (!(Test-Path .env)) {
 docker compose up -d --build
 ```
 
-Si tienes un `.env` previo, incorpora las variables faltantes sin reemplazar sus otras entradas. Si cambias `JWT_SECRET`, vuelve a iniciar sesión para obtener un token con la configuración nueva. El puerto 8080 es la entrada externa. Los puertos de diagnóstico quedan en la interfaz local.
+Si tienes un `.env` previo, incorpora las variables faltantes sin reemplazar sus otras entradas. Si cambias `JWT_SECRET`, vuelve a iniciar sesión para obtener un token con la configuración nueva. El puerto 8080 es la entrada externa. Los puertos de diagnóstico quedan en la interfaz local. Usuarios se consulta desde el Gateway o dentro de la red de Docker.
 
 Para un volumen MySQL previo, comprueba que exista `bd_resenas`. MySQL ejecuta `init.sql` al crear el volumen. Si la base de reseñas falta, créala en MySQL conservando las bases existentes.
