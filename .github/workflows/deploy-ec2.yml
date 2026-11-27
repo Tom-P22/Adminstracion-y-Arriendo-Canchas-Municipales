@@ -1,0 +1,131 @@
+name: AACM backend en EC2
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Desplegar en EC2 después de validar los contenedores
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aacm-backend-ec2
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      AACM_IMAGE_TAG: ${{ github.run_id }-${{ github.run_attempt }
+    steps:
+      - name: Descargar infraestructura
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Descargar las revisiones de los microservicios
+        shell: bash
+        env:
+          AACM_SOURCE_TOKEN: ${{ secrets.AACM_SOURCE_TOKEN }
+        run: |
+          set -u
+          export GIT_TERMINAL_PROMPT=0
+          if [[ -n "$AACM_SOURCE_TOKEN" ]]; then
+            basic_auth=$(printf 'x-access-token:%s' "$AACM_SOURCE_TOKEN" | base64 -w0)
+            echo "::add-mask::$basic_auth"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic_auth"
+          fi
+
+          while read -r service repository revision extra; do
+            [[ -z "$service" || "$service" == \#* ]] && continue
+            [[ "$service" =~ ^[a-z0-9-]+$ && "$repository" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && "$revision" =~ ^[a-f0-9]{40}$ && -z "$extra" ]]
+            source_dir="$RUNNER_TEMP/aacm-src/$service"
+            git init -q "$source_dir"
+            git -C "$source_dir" remote add origin "https://github.com/$repository.git"
+            if ! git -C "$source_dir" fetch -q --depth=1 origin "$revision"; then
+              echo "::error::No se pudo obtener $revision de $repository. Verifica que el commit esté publicado y que el runner tenga acceso."
+              exit 1
+            fi
+            git -C "$source_dir" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$source_dir" rev-parse HEAD)" = "$revision"
+          done < ec2/images.txt
+
+      - name: Construir imágenes Linux x86-64
+        shell: bash
+        run: |
+          docker pull --platform linux/amd64 mysql:8.4
+          while read -r service _; do
+            [[ -z "$service" || "$service" == \#* ]] && continue
+            docker build --platform linux/amd64 --tag "aacm/$service:$AACM_IMAGE_TAG" "$RUNNER_TEMP/aacm-src/$service"
+          done < ec2/images.txt
+
+      - name: Probar el backend completo en el runner
+        shell: bash
+        run: |
+          umask 077
+          test_env=$(mktemp)
+          trap 'rm -f "$test_env"' EXIT
+          for key in MYSQL_ROOT_PASSWORD MYSQL_APP_PASSWORD JWT_SECRET AUTH_USUARIOS_SECRET PAGOS_RESERVAS_SECRET; do
+            printf '%s=%s\n' "$key" "$(openssl rand -hex 32)" >> "$test_env"
+          done
+          bash ec2/apply-release.sh "$AACM_IMAGE_TAG" "$test_env"
+          docker compose --env-file "$test_env" -f compose.ec2.yaml stop
+
+      - name: Empaquetar para una EC2 con SSH restringido
+        if: ${{ !inputs.deploy }}
+        shell: bash
+        run: |
+          bundle="$RUNNER_TEMP/aacm-ec2"
+          mkdir -p "$bundle/ec2"
+          cp compose.ec2.yaml init.sql "$bundle/"
+          cp ec2/mysql-grants.sql ec2/apply-release.sh "$bundle/ec2/"
+          printf '%s\n' "$AACM_IMAGE_TAG" > "$bundle/BUILD_TAG"
+          mapfile -t images < <(awk -v tag="$AACM_IMAGE_TAG" 'NF && $1 !~ /^#/ { print "aacm/" $1 ":" tag }' ec2/images.txt)
+          docker image save mysql:8.4 "${images[@]}" | gzip -1 > "$bundle/images.tar.gz"
+
+      - name: Publicar paquete validado
+        if: ${{ !inputs.deploy }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: aacm-ec2-${{ env.AACM_IMAGE_TAG }}
+          path: ${{ runner.temp }}/aacm-ec2
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Transferir imágenes y desplegar en EC2
+        if: inputs.deploy
+        shell: bash
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }
+          EC2_USER: ${{ secrets.EC2_USER }
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }
+          EC2_KNOWN_HOSTS: ${{ vars.EC2_KNOWN_HOSTS }
+        run: |
+          set -u
+          [[ "$EC2_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$EC2_USER" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ && -n "$EC2_SSH_KEY" && -n "$EC2_KNOWN_HOSTS" ]] ||
+            { echo "::error::Configura EC2_HOST, EC2_USER, EC2_SSH_KEY y la variable EC2_KNOWN_HOSTS."; exit 1; }
+
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -f "$ssh_dir/id" "$ssh_dir/known_hosts"; rmdir "$ssh_dir"' EXIT
+          printf '%s\n' "$EC2_SSH_KEY" | tr -d '\r' > "$ssh_dir/id"
+          printf '%s\n' "$EC2_KNOWN_HOSTS" | tr -d '\r' > "$ssh_dir/known_hosts"
+          ec2=(ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+            -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=6
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" -i "$ssh_dir/id" -l "$EC2_USER" "$EC2_HOST")
+          "${ec2[@]}" 'test "$(uname -m)" = x86_64 && command -v curl >/dev/null && docker info >/dev/null && docker compose version && test -s "$HOME/aacm/.env"' ||
+            { echo "::error::Verifica Linux x86_64, Docker, Compose, curl y ~/aacm/.env en EC2."; exit 1; }
+
+          mapfile -t images < <(awk -v tag="$AACM_IMAGE_TAG" 'NF && $1 !~ /^#/ { print "aacm/" $1 ":" tag }' ec2/images.txt)
+          docker image save mysql:8.4 "${images[@]}" | gzip -1 | "${ec2[@]}" 'docker image load'
+          bundle=(compose.ec2.yaml init.sql ec2/mysql-grants.sql ec2/apply-release.sh)
+          remote_dir="\$HOME/aacm/releases/$AACM_IMAGE_TAG"
+          tar -czf - "${bundle[@]}" | "${ec2[@]}" \
+            "umask 077; mkdir -p \"$remote_dir\" && tar -xzf - -C \"$remote_dir\" && bash \"$remote_dir/ec2/apply-release.sh\" \"$AACM_IMAGE_TAG\""

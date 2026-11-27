@@ -29,6 +29,8 @@ Mesa técnica encargada del diseño arquitectónico, desarrollo back-end e integ
 Este sistema permite a los ciudadanos reservar canchas deportivas, realizar pagos en línea y consultar disponibilidad, mientras que la municipalidad puede gestionar mantenimientos, inventario y torneos mediante métricas en tiempo real.
 
 ---
+Para desplegar el backend en AWS, consulta la [guía de EC2](ec2/README.md).
+
 <a name="tecnologias"></a>
 ## 🛠️ Tecnologías Principales
 

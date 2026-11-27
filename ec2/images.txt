@@ -1,0 +1,13 @@
+# Servicio           Repositorio                                   Commit
+eureka-server        Tom-P22/AACM-Eureka-Server                      915e21151f9554f28c7070e67dfad75b4683a29e
+gateway              Tom-P22/AACM-Gateway                            22f39032fe8a40992e4160a31010422f9caf59d2
+ms-usuarios          Tom-P22/AACM-MS-Usuarios                        8efc3235664c178c7ba78e118542fd9d4837a4e8
+ms-auth              Tom-P22/AACM-MS-Auth                            88f274e255aa0805dc528cfd2504c229151252f7
+ms-canchas           Tom-P22/AACM-MS-Canchas                         6fee2fec90439e1e102f690bb4cf95559b179c11
+ms-reservas          Tom-P22/AACM-MS-Reservas                        5d7d55d57e6be523b06392a5300936624a070a7b
+ms-soporte           chelo-salt/0.9-MS-SOPORTE                       559bd8ab92ee05e3e9d6d5c7b23652bd54d37d02
+ms-reportes          Tom-P22/AACM-Reportes-Temp                      8998ff0009426f30d62ec4fc5f7b288c662d4fb9
+ms-inventario        chelo-salt/ms-inventario                        1f672281c73c9c8474611e5b88effeeb065aaba6
+ms-pagos             chelo-salt/0.2-ms-pagos                         31bf210b108588e16f2e9a5c64e66836f87f4dac
+ms-resenas           Tom-P22/AACM-MS-Resenas                         219187c3804f2bff3d47a950f422ba21ad71999d
+ms-restricciones     chelo-salt/0.7-MS-RESTRICCIONES                  3dee0b3e0738c38858ce2d680e34bc5af2960bfc
