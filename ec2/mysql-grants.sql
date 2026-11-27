@@ -1,0 +1,10 @@
+GRANT ALL PRIVILEGES ON `bd\_usuarios`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_auth`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_canchas`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_reservas`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_soporte`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_reportes`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_inventario`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_pagos`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_resenas`.* TO 'aacm_app'@'%';
+GRANT ALL PRIVILEGES ON `bd\_restricciones`.* TO 'aacm_app'@'%';

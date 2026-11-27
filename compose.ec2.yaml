@@ -1,0 +1,143 @@
+name: aacm-ec2
+
+x-app: &app
+  pull_policy: never
+  restart: unless-stopped
+
+x-gateway-env: &gateway-env
+  JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET}
+  EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+
+x-db-env: &db-env
+  <<: *gateway-env
+  DB_USER: aacm_app
+  DB_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD}
+
+x-db-service: &db-service
+  <<: *app
+  depends_on:
+    mysql:
+      condition: service_healthy
+    eureka-server:
+      condition: service_healthy
+
+services:
+  mysql:
+    <<: *app
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: aacm_app
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+      - ./ec2/mysql-grants.sql:/docker-entrypoint-initdb.d/02-grants.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mysql -h 127.0.0.1 -u \"$${MYSQL_USER}\" bd_usuarios -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  eureka-server:
+    <<: *app
+    image: aacm/eureka-server:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8761/"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  gateway:
+    <<: *app
+    image: aacm/gateway:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment: *gateway-env
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  ms-usuarios:
+    <<: *db-service
+    image: aacm/ms-usuarios:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_usuarios
+      AUTH_USUARIOS_SECRET: ${AUTH_USUARIOS_SECRET:?Define AUTH_USUARIOS_SECRET}
+
+  ms-auth:
+    <<: *db-service
+    image: aacm/ms-auth:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_auth
+      AUTH_USUARIOS_SECRET: ${AUTH_USUARIOS_SECRET:?Define AUTH_USUARIOS_SECRET}
+
+  ms-canchas:
+    <<: *db-service
+    image: aacm/ms-canchas:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_canchas
+
+  ms-reservas:
+    <<: *db-service
+    image: aacm/ms-reservas:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_reservas
+      CANCHAS_BASE_URL: http://ms-canchas:8083
+      PAGOS_RESERVAS_SECRET: ${PAGOS_RESERVAS_SECRET:?Define PAGOS_RESERVAS_SECRET}
+
+  ms-soporte:
+    <<: *db-service
+    image: aacm/ms-soporte:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_soporte
+
+  ms-reportes:
+    <<: *db-service
+    image: aacm/ms-reportes:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_reportes
+      REPORTES_PAGOS_BASE_URL: http://ms-pagos:8088
+      REPORTES_RESERVAS_BASE_URL: http://ms-reservas:8084
+
+  ms-inventario:
+    <<: *db-service
+    image: aacm/ms-inventario:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_inventario
+
+  ms-pagos:
+    <<: *db-service
+    image: aacm/ms-pagos:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_pagos
+      PAGOS_RESERVAS_SECRET: ${PAGOS_RESERVAS_SECRET:?Define PAGOS_RESERVAS_SECRET}
+      PAGOS_RESERVAS_URL: http://ms-reservas:8084
+      PAGOS_GATEWAY_URL: http://gateway:8080
+
+  ms-resenas:
+    <<: *db-service
+    image: aacm/ms-resenas:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_resenas
+      SPRING_PROFILES_ACTIVE: docker
+
+  ms-restricciones:
+    <<: *db-service
+    image: aacm/ms-restricciones:${AACM_IMAGE_TAG:?Define AACM_IMAGE_TAG}
+    environment:
+      <<: *db-env
+      DB_URL: jdbc:mysql://mysql:3306/bd_restricciones
+volumes:
+  mysql_data:
