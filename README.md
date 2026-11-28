@@ -24,12 +24,46 @@ Mesa técnica encargada del diseño arquitectónico, desarrollo back-end e integ
 4. [Microservicios](#-microservicios)
 5. [Cómo descargar todos los microservicios](#-cómo-descargar-todos-los-microservicios)
 6. [Cómo levantar el proyecto](#levantar-proyecto)
+7. [Levantar frontend y backend para la presentación](#levantar-frontend-y-backend-para-la-presentación)
 ---
 ## 📖 Descripción del Proyecto
 Este sistema permite a los ciudadanos reservar canchas deportivas, realizar pagos en línea y consultar disponibilidad, mientras que la municipalidad puede gestionar mantenimientos, inventario y torneos mediante métricas en tiempo real.
 
 ---
 Para desplegar el backend en AWS, consulta la [guía de EC2](ec2/README.md).
+
+## Levantar frontend y backend para la presentación
+
+El script [`levantar-aacm.sh`](levantar-aacm.sh) descarga las revisiones de presentación del frontend y los servicios, reutiliza `compose.ec2.yaml` e `init.sql`, y levanta el stack completo con Docker. La primera ejecución necesita conexión a GitHub y a los registros de imágenes y dependencias. Si un repositorio es privado, configura Git con una cuenta que tenga acceso.
+
+### Ejecutar en tu equipo
+
+1. Instala Git, Docker con Compose v2.24.4 o posterior, `curl` y OpenSSL. En Windows, abre Docker Desktop y ejecuta los comandos desde Git Bash.
+2. Clona este repositorio y ejecuta el script desde su raíz.
+
+   ```bash
+   git clone https://github.com/Tom-P22/Adminstracion-y-Arriendo-Canchas-Municipales.git
+   cd Adminstracion-y-Arriendo-Canchas-Municipales
+   bash levantar-aacm.sh
+   ```
+
+3. Cuando el script confirme que el catálogo responde, abre [AACM](http://127.0.0.1:18090/productos) o [Swagger](http://127.0.0.1:18090/swagger-ui.html). Registra un vecino para probar el flujo de reserva en la nueva base.
+
+Para descargar solo el código, ejecuta `bash levantar-aacm.sh --solo-descargar`. Los repositorios quedan en `aacm-presentacion/sources/`. Para usar otro puerto, ejecuta `AACM_PORT=18091 bash levantar-aacm.sh`.
+
+### Ejecutar en AWS EC2
+
+En una instancia Linux con Git, Docker, Compose, `curl` y OpenSSL, clona este repositorio y ejecuta `bash levantar-aacm.sh` con un usuario que tenga acceso a Docker. El frontend escucha en la interfaz local de la instancia. Desde tu PC, abre un túnel con tu llave y usuario habituales.
+
+```bash
+ssh -i ruta-a-tu-llave.pem -N -L 18090:127.0.0.1:18090 ec2-user@IP_DE_EC2
+```
+
+Con el túnel abierto, entra a [AACM](http://127.0.0.1:18090/productos) en tu navegador. La primera compilación construye las imágenes en la instancia. La [guía de EC2](ec2/README.md) describe el despliegue del backend con imágenes preconstruidas.
+
+### Datos y Webpay de prueba
+
+El proyecto Docker `aacm-presentacion` usa su propio volumen MySQL. Los datos se conservan al volver a ejecutar el script. Para habilitar Webpay de prueba, agrega `WEBPAY_TEST_COMMERCE_CODE` y `WEBPAY_TEST_API_KEY` a `aacm-presentacion/deploy/aacm.env` y vuelve a ejecutar el script. El retorno usa `http://127.0.0.1:18090` por defecto. Si abres el frontend en otro origen, indica ese origen con `AACM_ORIGIN` al ejecutar el script.
 
 <a name="tecnologias"></a>
 ## 🛠️ Tecnologías Principales
