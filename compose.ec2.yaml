@@ -140,6 +140,7 @@ services:
     environment:
       <<: *db-env
       DB_URL: jdbc:mysql://mysql:3306/bd_resenas
+      RESENAS_RESERVAS_BASE_URL: http://ms-reservas:8084
       SPRING_PROFILES_ACTIVE: docker
 
   ms-restricciones:
