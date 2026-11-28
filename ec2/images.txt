@@ -1,13 +1,13 @@
 # Servicio           Repositorio                                   Commit
-eureka-server        Tom-P22/AACM-Eureka-Server                      915e21151f9554f28c7070e67dfad75b4683a29e
-gateway              Tom-P22/AACM-Gateway                            22f39032fe8a40992e4160a31010422f9caf59d2
-ms-usuarios          Tom-P22/AACM-MS-Usuarios                        8efc3235664c178c7ba78e118542fd9d4837a4e8
-ms-auth              Tom-P22/AACM-MS-Auth                            88f274e255aa0805dc528cfd2504c229151252f7
-ms-canchas           Tom-P22/AACM-MS-Canchas                         6fee2fec90439e1e102f690bb4cf95559b179c11
-ms-reservas          Tom-P22/AACM-MS-Reservas                        0d28d61d3e7c96eb458b6dd5e944f89f6b592124
-ms-soporte           chelo-salt/0.9-MS-SOPORTE                       559bd8ab92ee05e3e9d6d5c7b23652bd54d37d02
-ms-reportes          Tom-P22/AACM-Reportes-Temp                      8998ff0009426f30d62ec4fc5f7b288c662d4fb9
-ms-inventario        chelo-salt/ms-inventario                        1f672281c73c9c8474611e5b88effeeb065aaba6
-ms-pagos             chelo-salt/0.2-ms-pagos                         31bf210b108588e16f2e9a5c64e66836f87f4dac
-ms-resenas           Tom-P22/AACM-MS-Resenas                         219187c3804f2bff3d47a950f422ba21ad71999d
-ms-restricciones     chelo-salt/0.7-MS-RESTRICCIONES                  3dee0b3e0738c38858ce2d680e34bc5af2960bfc
+eureka-server        Tom-P22/AACM-Eureka-Server                       915e21151f9554f28c7070e67dfad75b4683a29e
+gateway              Tom-P22/AACM-Gateway                             57e73c1aec687db40894f6165a9cba5dd0655815
+ms-usuarios          Tom-P22/AACM-MS-Usuarios                         7978bc57e6f0c1050a4bb471b4e518e48add28a2
+ms-auth              Tom-P22/AACM-MS-Auth                             0f144f99a92922f39d61766ef9b18ad036184e54
+ms-canchas           Tom-P22/AACM-MS-Canchas                          00547917a3a1ce3b4cd817ed75724750985c9f5b
+ms-reservas          Tom-P22/AACM-MS-Reservas                         646914e8e8846fbca05775c2d4d33de3472800a8
+ms-soporte           chelo-salt/0.9-MS-SOPORTE                        ea950e950ad81ccc32be8132c892d41c87c8e712
+ms-reportes          Tom-P22/AACM-Reportes-Temp                       3dc1dbe7bc7e3d24199468d8c75e59c8c19e79c4
+ms-inventario        chelo-salt/ms-inventario                         692e29467d9ff685838c961d0b265fe37f95a2c2
+ms-pagos             chelo-salt/0.2-ms-pagos                          dfad234e5089d3e264f6b9e291eeac34b6432119
+ms-resenas           Tom-P22/AACM-MS-Resenas                          c8e998fa1752c8f90c2dfabf11ac310435243e76
+ms-restricciones     chelo-salt/0.7-MS-RESTRICCIONES                  46b1ed6635fd53b0820c1a4ee33596e5c0174c7a
