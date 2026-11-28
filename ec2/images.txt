@@ -4,7 +4,7 @@ gateway              Tom-P22/AACM-Gateway                            22f39032fe8
 ms-usuarios          Tom-P22/AACM-MS-Usuarios                        8efc3235664c178c7ba78e118542fd9d4837a4e8
 ms-auth              Tom-P22/AACM-MS-Auth                            88f274e255aa0805dc528cfd2504c229151252f7
 ms-canchas           Tom-P22/AACM-MS-Canchas                         6fee2fec90439e1e102f690bb4cf95559b179c11
-ms-reservas          Tom-P22/AACM-MS-Reservas                        5d7d55d57e6be523b06392a5300936624a070a7b
+ms-reservas          Tom-P22/AACM-MS-Reservas                        0d28d61d3e7c96eb458b6dd5e944f89f6b592124
 ms-soporte           chelo-salt/0.9-MS-SOPORTE                       559bd8ab92ee05e3e9d6d5c7b23652bd54d37d02
 ms-reportes          Tom-P22/AACM-Reportes-Temp                      8998ff0009426f30d62ec4fc5f7b288c662d4fb9
 ms-inventario        chelo-salt/ms-inventario                        1f672281c73c9c8474611e5b88effeeb065aaba6
