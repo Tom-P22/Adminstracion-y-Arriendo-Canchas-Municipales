@@ -82,6 +82,9 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       AUTH_USUARIOS_SECRET: ${AUTH_USUARIOS_SECRET:?Configura la clave interna de Auth y Usuarios}
       DB_URL: jdbc:mysql://mysql:3306/bd_usuarios
+      AACM_RESET_RESEND_KEY: ${AACM_RESET_RESEND_KEY:-}
+      AACM_RESET_FROM: ${AACM_RESET_FROM:-}
+      AACM_RESET_ORIGIN: ${AACM_RESET_ORIGIN:-}
       DB_USER: root
       DB_PASSWORD: root
       EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/

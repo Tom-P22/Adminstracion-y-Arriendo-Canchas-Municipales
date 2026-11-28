@@ -66,6 +66,9 @@ services:
     environment:
       <<: *db-env
       DB_URL: jdbc:mysql://mysql:3306/bd_usuarios
+      AACM_RESET_RESEND_KEY: ${AACM_RESET_RESEND_KEY:-}
+      AACM_RESET_FROM: ${AACM_RESET_FROM:-}
+      AACM_RESET_ORIGIN: ${AACM_RESET_ORIGIN:-}
       AUTH_USUARIOS_SECRET: ${AUTH_USUARIOS_SECRET:?Define AUTH_USUARIOS_SECRET}
 
   ms-auth:
