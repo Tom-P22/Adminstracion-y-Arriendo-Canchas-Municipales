@@ -94,6 +94,7 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/bd_reservas
       CANCHAS_BASE_URL: http://ms-canchas:8083
       INVENTARIO_BASE_URL: http://ms-inventario:8087
+      RESTRICCIONES_BASE_URL: http://ms-restricciones:8090
       PAGOS_RESERVAS_SECRET: ${PAGOS_RESERVAS_SECRET:?Define PAGOS_RESERVAS_SECRET}
 
   ms-soporte:
