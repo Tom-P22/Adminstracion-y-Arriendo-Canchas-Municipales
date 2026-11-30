@@ -175,13 +175,31 @@ if ! "${compose[@]}" up -d --no-build --pull never --wait --wait-timeout 360; th
 fi
 
 url="http://127.0.0.1:$AACM_PORT"
-status() { curl -s --max-time 5 -o /dev/null -w '%{http_code}' "$url$1" || true; }
+status() {
+    local code
+    code=$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' "$url$1") || code=000
+    printf '%s' "$code"
+}
+
+checks=(
+    "200 /productos"
+    "200 /api/v1/canchas/catalogo"
+    "200 /api/v1/inventario/catalogo"
+    "200 /api/v1/pagos/webpay/tarifa"
+    "401 /api/v1/reservas/administracion"
+)
 
 deadline=$((SECONDS + 240))
 while (( SECONDS < deadline )); do
-    if [[ "$(status /productos)" == 200 &&
-          "$(status /api/v1/canchas/catalogo)" == 200 &&
-          "$(status /api/v1/reservas/administracion)" == 401 ]]; then
+    pending=()
+    for check in "${checks[@]}"; do
+        read -r expected path <<< "$check"
+        actual=$(status "$path")
+        if [[ "$actual" != "$expected" ]]; then
+            pending+=("$path: HTTP $actual, esperado $expected")
+        fi
+    done
+    if (( ${#pending[@]} == 0 )); then
         "${compose[@]}" ps
         printf '\nAACM: %s/productos\nSwagger: %s/swagger-ui.html\n' "$url" "$url"
         exit 0
@@ -190,4 +208,5 @@ while (( SECONDS < deadline )); do
 done
 
 "${compose[@]}" ps -a
+printf '%s\n' "${pending[@]}" >&2
 fail "El frontend y las rutas de control no respondieron como se esperaba."
