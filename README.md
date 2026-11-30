@@ -34,36 +34,53 @@ Para desplegar el backend en AWS, consulta la [guía de EC2](ec2/README.md).
 
 ## Levantar frontend y backend para la presentación
 
-El script [`levantar-aacm.sh`](levantar-aacm.sh) descarga las revisiones de presentación del frontend y los servicios, reutiliza `compose.ec2.yaml` e `init.sql`, y levanta el stack completo con Docker. La primera ejecución necesita conexión a GitHub y a los registros de imágenes y dependencias. Si un repositorio es privado, configura Git con una cuenta que tenga acceso.
+### Requisitos
 
-### Ejecutar en tu equipo
+- Git y Bash. En Windows, usa **Git Bash** y abre Docker Desktop antes de ejecutar el script.
+- Docker con el motor de contenedores Linux en ejecución y **Docker Compose v2.24.4 o posterior**.
+- `curl`, OpenSSL y acceso a GitHub, Docker Hub, Maven Central y npm para la primera ejecución. Si algún repositorio requiere acceso, configura Git con tu cuenta.
 
-1. Instala Git, Docker con Compose v2.24.4 o posterior, `curl` y OpenSSL. En Windows, abre Docker Desktop y ejecuta los comandos desde Git Bash.
-2. Clona este repositorio y ejecuta el script desde su raíz.
+React, Java y MySQL corren dentro de los contenedores. El script genera las claves locales y conserva el volumen MySQL entre ejecuciones.
 
-   ```bash
-   git clone https://github.com/Tom-P22/Adminstracion-y-Arriendo-Canchas-Municipales.git
-   cd Adminstracion-y-Arriendo-Canchas-Municipales
-   bash levantar-aacm.sh
-   ```
+### Descargar y arrancar
 
-3. Cuando el script confirme que el catálogo responde, abre [AACM](http://127.0.0.1:18090/productos) o [Swagger](http://127.0.0.1:18090/swagger-ui.html). Registra un vecino para probar el flujo de reserva en la nueva base.
+```bash
+git clone https://github.com/Tom-P22/Adminstracion-y-Arriendo-Canchas-Municipales.git
+cd Adminstracion-y-Arriendo-Canchas-Municipales
+bash levantar-aacm.sh
+```
 
-Para descargar solo el código, ejecuta `bash levantar-aacm.sh --solo-descargar`. Los repositorios quedan en `aacm-presentacion/sources/`. Para usar otro puerto, ejecuta `AACM_PORT=18091 bash levantar-aacm.sh`.
+La primera ejecución descarga las revisiones fijadas y compila las imágenes. Espera a que aparezca la URL `AACM:`. Si solo quieres descargar el código, ejecuta `bash levantar-aacm.sh --solo-descargar`. Las fuentes quedan en `aacm-presentacion/sources/`.
+
+### Abrir y verificar
+
+| Qué abrir | Dirección |
+|---|---|
+| Catálogo de AACM | [http://127.0.0.1:18090/productos](http://127.0.0.1:18090/productos) |
+| Registro de vecino | [http://127.0.0.1:18090/registro](http://127.0.0.1:18090/registro) |
+| Swagger UI | [http://127.0.0.1:18090/swagger-ui.html](http://127.0.0.1:18090/swagger-ui.html) |
+
+Para verificar la conexión con el backend, abre el catálogo o ejecuta `curl -f http://127.0.0.1:18090/api/v1/canchas/catalogo`. Registra una cuenta de vecino para iniciar sesión. Si el puerto está ocupado, ejecuta `AACM_PORT=18091 bash levantar-aacm.sh` y usa `18091` en las direcciones.
+
+Swagger muestra los contratos. Varias especificaciones anuncian un servidor interno o el puerto `8080`. Para llamar a la API desde el equipo anfitrión, usa `http://127.0.0.1:18090` como base en Postman o `curl`.
+
+### Webpay de prueba
+
+Agrega `WEBPAY_TEST_COMMERCE_CODE` y `WEBPAY_TEST_API_KEY` a `aacm-presentacion/deploy/aacm.env` y vuelve a ejecutar el script. Si faltan las credenciales, `/api/v1/pagos/webpay/tarifa` devuelve HTTP `503` y el pago de prueba queda deshabilitado. El retorno usa el origen del frontend. Si accedes por un origen distinto al configurado por el script, pasa `AACM_ORIGIN` con esa URL.
+
+### Revisar o detener los contenedores
+
+En Docker Desktop, abre **Containers** y busca el grupo `aacm-presentacion`. Puedes revisar los logs de cada servicio y detener el grupo. Al volver a ejecutar el script, se reutiliza el volumen de datos. Mantén el archivo `deploy/aacm.env` fuera de Git.
 
 ### Ejecutar en AWS EC2
 
-En una instancia Linux con Git, Docker, Compose, `curl` y OpenSSL, clona este repositorio y ejecuta `bash levantar-aacm.sh` con un usuario que tenga acceso a Docker. El frontend escucha en la interfaz local de la instancia. Desde tu PC, abre un túnel con tu llave y usuario habituales.
+En la instancia Linux, instala Git, Docker con Compose, `curl` y OpenSSL. Ejecuta el mismo script con un usuario que tenga acceso al motor de Docker. La aplicación escucha en la interfaz local de EC2. Desde tu PC, abre el túnel y usa las mismas direcciones de la tabla.
 
 ```bash
 ssh -i ruta-a-tu-llave.pem -N -L 18090:127.0.0.1:18090 ec2-user@IP_DE_EC2
 ```
 
-Con el túnel abierto, entra a [AACM](http://127.0.0.1:18090/productos) en tu navegador. La primera compilación construye las imágenes en la instancia. La [guía de EC2](ec2/README.md) describe el despliegue del backend con imágenes preconstruidas.
-
-### Datos y Webpay de prueba
-
-El proyecto Docker `aacm-presentacion` usa su propio volumen MySQL. Los datos se conservan al volver a ejecutar el script. Para habilitar Webpay de prueba, agrega `WEBPAY_TEST_COMMERCE_CODE` y `WEBPAY_TEST_API_KEY` a `aacm-presentacion/deploy/aacm.env` y vuelve a ejecutar el script. El retorno usa `http://127.0.0.1:18090` por defecto. Si abres el frontend en otro origen, indica ese origen con `AACM_ORIGIN` al ejecutar el script.
+La [guía de EC2](ec2/README.md) cubre el despliegue del backend con imágenes preconstruidas.
 
 <a name="tecnologias"></a>
 ## 🛠️ Tecnologías Principales
