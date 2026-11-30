@@ -27,7 +27,7 @@ La consola de Eureka, MySQL y los puertos de los microservicios quedan dentro de
 
 ## Construir y desplegar
 
-Publica las revisiones pendientes de Gateway y Canchas en sus repositorios, y el workflow de infraestructura en la rama por defecto de GitHub. Si un repositorio de `images.txt` es privado, configura `AACM_SOURCE_TOKEN` con permiso de lectura a los repositorios que lo requieran.
+El workflow usa las revisiones publicadas que figuran en `images.txt`. Si un repositorio es privado, configura `AACM_SOURCE_TOKEN` con acceso de lectura a ese repositorio.
 
 ### Opción recomendada para el laboratorio
 
