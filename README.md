@@ -59,10 +59,19 @@ La primera ejecución descarga las revisiones fijadas y compila las imágenes. E
 | Catálogo de AACM | [http://127.0.0.1:18090/productos](http://127.0.0.1:18090/productos) |
 | Registro de vecino | [http://127.0.0.1:18090/registro](http://127.0.0.1:18090/registro) |
 | Swagger UI | [http://127.0.0.1:18090/swagger-ui.html](http://127.0.0.1:18090/swagger-ui.html) |
+| phpMyAdmin | [http://127.0.0.1:9013](http://127.0.0.1:9013) |
 
 Para verificar la conexión con el backend, abre el catálogo o ejecuta `curl -f http://127.0.0.1:18090/api/v1/canchas/catalogo`. Registra una cuenta de vecino para iniciar sesión. Si el puerto está ocupado, ejecuta `AACM_PORT=18091 bash levantar-aacm.sh` y usa `18091` en las direcciones.
 
 Swagger muestra los contratos. Varias especificaciones anuncian un servidor interno o el puerto `8080`. Para llamar a la API desde el equipo anfitrión, usa `http://127.0.0.1:18090` como base en Postman o `curl`.
+
+### Administrar usuarios en MySQL
+
+Abre phpMyAdmin con el usuario `aacm_app`. La contraseña es el valor de `MYSQL_APP_PASSWORD` en `aacm-presentacion/deploy/aacm.env`, generado para cada instalación.
+
+En `bd_usuarios` → `usuarios`, busca la cuenta por correo y edita `Rol_usuario` para asignar `ADMIN` o `activo` para habilitarla o deshabilitarla. Después de cambiar un rol, vuelve a iniciar sesión para obtener un JWT con los permisos nuevos.
+
+Si habías creado manualmente el contenedor `aacm-phpmyadmin` en el puerto 9013, detenlo con `docker stop aacm-phpmyadmin` antes de ejecutar el nuevo script. En EC2, puedes acceder a phpMyAdmin mediante un túnel SSH adicional al puerto 9013.
 
 ### Webpay de prueba
 

@@ -83,6 +83,16 @@ override=deploy/compose.presentacion.yaml
         esac
     done
     cat <<'YAML'
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "127.0.0.1:9013:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
   frontend:
     image: aacm/frontend:${AACM_IMAGE_TAG}
     build:
@@ -164,9 +174,11 @@ compose=(docker compose -p aacm-presentacion --env-file "$env_file"
     -f "$infra/compose.ec2.yaml" -f "$override")
 
 "${compose[@]}" config --quiet
-if ! docker image inspect mysql:8.4 >/dev/null 2>&1; then
-    docker pull mysql:8.4
-fi
+for image in mysql:8.4 phpmyadmin:5.2; do
+    if ! docker image inspect "$image" >/dev/null 2>&1; then
+        docker pull "$image"
+    fi
+done
 "${compose[@]}" --parallel "${AACM_BUILD_JOBS:-2}" build
 
 if ! "${compose[@]}" up -d --no-build --pull never --wait --wait-timeout 360; then
@@ -202,6 +214,7 @@ while (( SECONDS < deadline )); do
     if (( ${#pending[@]} == 0 )); then
         "${compose[@]}" ps
         printf '\nAACM: %s/productos\nSwagger: %s/swagger-ui.html\n' "$url" "$url"
+        printf 'phpMyAdmin: http://127.0.0.1:9013\nUsuario: aacm_app · Contraseña: MYSQL_APP_PASSWORD en %s/%s\n' "$PWD" "$env_file"
         exit 0
     fi
     sleep 5
