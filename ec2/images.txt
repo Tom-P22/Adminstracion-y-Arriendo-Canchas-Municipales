@@ -3,11 +3,11 @@ eureka-server        Tom-P22/AACM-Eureka-Server                       915e21151f
 gateway              Tom-P22/AACM-Gateway                             57e73c1aec687db40894f6165a9cba5dd0655815
 ms-usuarios          Tom-P22/AACM-MS-Usuarios                         7978bc57e6f0c1050a4bb471b4e518e48add28a2
 ms-auth              Tom-P22/AACM-MS-Auth                             0f144f99a92922f39d61766ef9b18ad036184e54
-ms-canchas           Tom-P22/AACM-MS-Canchas                          00547917a3a1ce3b4cd817ed75724750985c9f5b
-ms-reservas          Tom-P22/AACM-MS-Reservas                         646914e8e8846fbca05775c2d4d33de3472800a8
+ms-canchas           Tom-P22/AACM-MS-Canchas                          9e9f36e60c5190cbe1b4b234fe1d6af988fdcedc
+ms-reservas          Tom-P22/AACM-MS-Reservas                         23a3c50b71c8257b6f62f8ede6f412d28cc09239
 ms-soporte           chelo-salt/0.9-MS-SOPORTE                        ea950e950ad81ccc32be8132c892d41c87c8e712
 ms-reportes          Tom-P22/AACM-Reportes-Temp                       3dc1dbe7bc7e3d24199468d8c75e59c8c19e79c4
 ms-inventario        chelo-salt/ms-inventario                         692e29467d9ff685838c961d0b265fe37f95a2c2
-ms-pagos             chelo-salt/0.2-ms-pagos                          fd0c75592d77259d6293966f326a5f4d5b69dd8d
+ms-pagos             chelo-salt/0.2-ms-pagos                          f597308a2c1ed415c1f9ab83f5be6090ccbadce8
 ms-resenas           Tom-P22/AACM-MS-Resenas                          c8e998fa1752c8f90c2dfabf11ac310435243e76
 ms-restricciones     chelo-salt/0.7-MS-RESTRICCIONES                  46b1ed6635fd53b0820c1a4ee33596e5c0174c7a

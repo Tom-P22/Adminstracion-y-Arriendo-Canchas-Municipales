@@ -73,6 +73,12 @@ En `bd_usuarios` → `usuarios`, busca la cuenta por correo y edita `Rol_usuario
 
 Si habías creado manualmente el contenedor `aacm-phpmyadmin` en el puerto 9013, detenlo con `docker stop aacm-phpmyadmin` antes de ejecutar el nuevo script. En EC2, puedes acceder a phpMyAdmin mediante un túnel SSH adicional al puerto 9013.
 
+### Precios por cancha e implemento
+
+En **Administración → Productos y canchas**, edita la cancha y cambia **Precio por bloque (CLP)**. Para los implementos, cambia **Precio en CLP** en su propio registro de Inventario. Los precios nuevos se aplican a reservas nuevas. Si alguien ya apartó un bloque, el pago conserva la tarifa registrada al reservar.
+
+Las cuatro canchas de demostración reciben un precio inicial al arrancar si aún no tienen tarifa. Si una cancha creada anteriormente no tiene precio, un administrador debe asignárselo desde el panel.
+
 ### Webpay de prueba
 
 Agrega `WEBPAY_TEST_COMMERCE_CODE` y `WEBPAY_TEST_API_KEY` a `aacm-presentacion/deploy/aacm.env` y vuelve a ejecutar el script. Si faltan las credenciales, el catálogo muestra la tarifa y el carrito avisa que el pago de prueba está deshabilitado antes de apartar un bloque. El retorno usa el origen del frontend. Si accedes por un origen distinto al configurado por el script, pasa `AACM_ORIGIN` con esa URL.
