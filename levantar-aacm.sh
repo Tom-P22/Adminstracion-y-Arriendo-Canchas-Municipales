@@ -51,9 +51,9 @@ checkout() {
 
 infra=sources/infra
 checkout "$infra" Tom-P22/Adminstracion-y-Arriendo-Canchas-Municipales \
-    1250f606a674e7c0993a04ab8c7cba56d982536d
+    4df0c373fed71fb3e9fbc3bea587f6568bd828c7
 checkout sources/frontend Tom-P22/AACM-FrontEnd \
-    ffd270341be55165709353fa944c12eaf9073134
+    0b3d34e70a0b8e2403be98722d2deaa73e5229c3
 
 services=()
 while read -r service repo revision || [[ -n "$service" ]]; do
