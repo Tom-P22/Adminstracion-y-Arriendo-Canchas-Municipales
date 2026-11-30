@@ -19,21 +19,40 @@ if ! "${compose[@]}" up -d --no-build --pull never --wait --wait-timeout 360; th
 fi
 
 gateway=http://127.0.0.1:8080
+public_paths=(
+    /api/v1/canchas/catalogo
+    /api/v1/inventario/catalogo
+    /api/v1/usuarios/noticias
+)
+protected_paths=(
+    /api/v1/canchas
+    /api/v1/reservas/administracion
+    /api/v1/usuarios/noticias/administracion
+)
 deadline=$((SECONDS + 180))
 while (( SECONDS < deadline )); do
-    if curl -fsS --max-time 5 -o /dev/null "$gateway/api/v1/canchas/catalogo"; then
-        protected_status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' "$gateway/api/v1/canchas")
-        if [[ "$protected_status" != 401 ]]; then
-            echo "La ruta protegida devolvió HTTP $protected_status. Se esperaba HTTP 401." >&2
-            exit 1
+    unavailable=()
+    for path in "${public_paths[@]}"; do
+        status=$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' "$gateway$path") || status=000
+        if [[ "$status" != 200 ]]; then
+            unavailable+=("$path (HTTP $status)")
         fi
+    done
+    if (( ${#unavailable[@]} == 0 )); then
+        for path in "${protected_paths[@]}"; do
+            status=$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' "$gateway$path") || status=000
+            if [[ "$status" != 401 ]]; then
+                echo "$path devolvió HTTP $status. Se esperaba HTTP 401." >&2
+                exit 1
+            fi
+        done
         "${compose[@]}" ps
-        echo "Catálogo público y autenticación de la ruta protegida verificados."
+        echo "Catálogos públicos, noticias y rutas protegidas verificados."
         exit 0
     fi
     sleep 5
 done
 
 "${compose[@]}" ps -a
-echo "El catálogo público no respondió a tiempo." >&2
+printf 'Ruta pública sin respuesta HTTP 200: %s\n' "${unavailable[@]}" >&2
 exit 1
