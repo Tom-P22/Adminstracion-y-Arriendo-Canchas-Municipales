@@ -66,7 +66,7 @@ Swagger muestra los contratos. Varias especificaciones anuncian un servidor inte
 
 ### Webpay de prueba
 
-Agrega `WEBPAY_TEST_COMMERCE_CODE` y `WEBPAY_TEST_API_KEY` a `aacm-presentacion/deploy/aacm.env` y vuelve a ejecutar el script. Si faltan las credenciales, `/api/v1/pagos/webpay/tarifa` devuelve HTTP `503` y el pago de prueba queda deshabilitado. El retorno usa el origen del frontend. Si accedes por un origen distinto al configurado por el script, pasa `AACM_ORIGIN` con esa URL.
+Agrega `WEBPAY_TEST_COMMERCE_CODE` y `WEBPAY_TEST_API_KEY` a `aacm-presentacion/deploy/aacm.env` y vuelve a ejecutar el script. Si faltan las credenciales, el catálogo muestra la tarifa y el carrito avisa que el pago de prueba está deshabilitado antes de apartar un bloque. El retorno usa el origen del frontend. Si accedes por un origen distinto al configurado por el script, pasa `AACM_ORIGIN` con esa URL.
 
 ### Revisar o detener los contenedores
 
